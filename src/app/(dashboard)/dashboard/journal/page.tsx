@@ -1,26 +1,55 @@
 import type { Metadata } from 'next'
-import { Card } from '@/components/ui/card'
+import Link from 'next/link'
+import { getJournalEntries } from '@/features/journal/actions'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
+import { EmptyState } from '@/components/shared/empty-state'
+import { JournalEditor } from '@/features/journal/components'
 
 export const metadata: Metadata = { title: 'Journal' }
 
-export default function JournalPage() {
+export default async function JournalPage() {
+  const { entries } = await getJournalEntries()
+
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-white">Spiritual Journal</h1>
-          <p className="mt-1 text-white/60">Record your reflections and insights</p>
-        </div>
-        <Button>New Entry</Button>
+    <div className="space-y-8">
+      <div>
+        <h1 className="text-2xl font-bold text-white">Spiritual Journal</h1>
+        <p className="mt-1 text-white/60">Record your thoughts and reflections</p>
       </div>
 
-      <Card className="p-12 text-center">
-        <div className="text-4xl mb-4">📖</div>
-        <h3 className="text-lg font-medium text-white/80">No journal entries yet</h3>
-        <p className="mt-1 text-sm text-white/50">Start writing your spiritual reflections</p>
-        <Button size="sm" className="mt-4">Create First Entry</Button>
+      {/* New Entry Form */}
+      <Card className="p-6">
+        <h2 className="text-lg font-semibold text-white mb-4">New Entry</h2>
+        <JournalEditor />
       </Card>
+
+      {/* Journal Entries */}
+      <div>
+        <h2 className="text-lg font-semibold text-white mb-4">Recent Entries</h2>
+        {entries.length === 0 ? (
+          <EmptyState
+            title="No journal entries yet"
+            description="Start writing to track your spiritual journey"
+          />
+        ) : (
+          <div className="grid gap-4">
+            {entries.map((entry) => (
+              <Card key={entry.id} className="p-6">
+                <div className="flex items-start justify-between mb-2">
+                  <h3 className="text-lg font-semibold text-white">{entry.title}</h3>
+                  <span className="text-sm text-white/40">
+                    {new Date(entry.created_at).toLocaleDateString()}
+                  </span>
+                </div>
+                <p className="text-white/70 whitespace-pre-line line-clamp-3">
+                  {entry.content}
+                </p>
+              </Card>
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   )
 }
