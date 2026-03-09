@@ -1,5 +1,6 @@
 'use server'
 
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { forgotPasswordSchema } from '@/lib/validations'
 
@@ -18,7 +19,7 @@ export async function resetPasswordAction(_prevState: FormState | undefined, for
   const validated = forgotPasswordSchema.safeParse({ email })
 
   if (!validated.success) {
-    return { error: validated.error.flatten().fieldErrors }
+    return { error: z.flattenError(validated.error).fieldErrors }
   }
 
   const supabase = await createClient()

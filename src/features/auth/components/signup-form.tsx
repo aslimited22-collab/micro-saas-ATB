@@ -1,6 +1,7 @@
 'use client'
 
-import { useFormState, useFormStatus } from 'react-dom'
+import { useActionState } from 'react'
+import { useFormStatus } from 'react-dom'
 import { signupAction } from '../actions'
 import { Button } from '@/components/ui/button'
 
@@ -14,13 +15,19 @@ function SubmitButton() {
 }
 
 export function SignupForm() {
-  const [state, formAction] = useFormState(signupAction, undefined)
+  const [state, formAction] = useActionState(signupAction, undefined)
 
   return (
     <form action={formAction} className="space-y-4">
       {state?.error?.general && (
         <div className="rounded-lg bg-red-500/10 border border-red-500/20 p-3 text-sm text-red-400">
           {state.error.general}
+        </div>
+      )}
+
+      {state?.success && (
+        <div className="rounded-lg bg-emerald-500/10 border border-emerald-500/20 p-3 text-sm text-emerald-400">
+          {state.message}
         </div>
       )}
 

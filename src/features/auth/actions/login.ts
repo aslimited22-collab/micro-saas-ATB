@@ -1,5 +1,6 @@
 'use server'
 
+import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 import { loginSchema } from '@/lib/validations'
 import { redirect } from 'next/navigation'
@@ -19,7 +20,7 @@ export async function loginAction(_prevState: FormState | undefined, formData: F
   const validated = loginSchema.safeParse({ email, password })
 
   if (!validated.success) {
-    return { error: validated.error.flatten().fieldErrors }
+    return { error: z.flattenError(validated.error).fieldErrors }
   }
 
   const supabase = await createClient()
