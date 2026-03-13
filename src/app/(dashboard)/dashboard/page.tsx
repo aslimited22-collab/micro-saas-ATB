@@ -2,6 +2,8 @@ import { Header } from '@/components/layout/header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Users, ShoppingCart, Calendar, TrendingUp, Clock, Package } from 'lucide-react';
 
+export const dynamic = 'force-dynamic';
+
 export default async function DashboardPage() {
   // TODO: Fetch real data from Supabase
   const stats = {
