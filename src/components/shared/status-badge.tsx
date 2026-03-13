@@ -17,27 +17,28 @@ interface StatusBadgeProps {
 }
 
 export function StatusBadge({ status, type }: StatusBadgeProps) {
-  const getVariant = () => {
+  const getVariant = (): "default" | "secondary" | "destructive" | "outline" => {
     if (type === 'lead') {
       const leadStatus = status as LeadStatus;
-      if ([LEAD_STATUS.NEW_LEAD, LEAD_STATUS.CONTACTED].includes(leadStatus)) return 'secondary';
-      if ([LEAD_STATUS.AWAITING_PAYMENT].includes(leadStatus)) return 'outline';
-      if ([LEAD_STATUS.PAID, LEAD_STATUS.DELIVERED, LEAD_STATUS.SUBSCRIPTION_ACTIVE, LEAD_STATUS.VIP].includes(leadStatus)) return 'default';
+      if (leadStatus === LEAD_STATUS.NEW_LEAD || leadStatus === LEAD_STATUS.CONTACTED) return 'secondary';
+      if (leadStatus === LEAD_STATUS.AWAITING_PAYMENT) return 'outline';
+      if (leadStatus === LEAD_STATUS.PAID || leadStatus === LEAD_STATUS.DELIVERED || 
+          leadStatus === LEAD_STATUS.SUBSCRIPTION_ACTIVE || leadStatus === LEAD_STATUS.VIP) return 'default';
       return 'destructive';
     }
     
     if (type === 'order') {
       const orderStatus = status as OrderStatus;
-      if ([ORDER_STATUS.PENDING, ORDER_STATUS.AWAITING_PAYMENT].includes(orderStatus)) return 'outline';
-      if ([ORDER_STATUS.PAID, ORDER_STATUS.IN_PROGRESS].includes(orderStatus)) return 'secondary';
-      if ([ORDER_STATUS.DELIVERED].includes(orderStatus)) return 'default';
+      if (orderStatus === ORDER_STATUS.PENDING || orderStatus === ORDER_STATUS.AWAITING_PAYMENT) return 'outline';
+      if (orderStatus === ORDER_STATUS.PAID || orderStatus === ORDER_STATUS.IN_PROGRESS) return 'secondary';
+      if (orderStatus === ORDER_STATUS.DELIVERED) return 'default';
       return 'destructive';
     }
     
     if (type === 'subscription') {
       const subStatus = status as SubscriptionStatus;
-      if ([SUBSCRIPTION_STATUS.ACTIVE].includes(subStatus)) return 'default';
-      if ([SUBSCRIPTION_STATUS.PAUSED].includes(subStatus)) return 'outline';
+      if (subStatus === SUBSCRIPTION_STATUS.ACTIVE) return 'default';
+      if (subStatus === SUBSCRIPTION_STATUS.PAUSED) return 'outline';
       return 'destructive';
     }
     

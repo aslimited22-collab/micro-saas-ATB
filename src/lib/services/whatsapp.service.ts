@@ -1,5 +1,3 @@
-'use server';
-
 /**
  * WhatsApp Integration Service
  * 
@@ -11,6 +9,8 @@
  * - WHATSAPP_PHONE_NUMBER_ID
  * - WHATSAPP_BUSINESS_ACCOUNT_ID
  */
+
+'use server';
 
 interface WhatsAppMessage {
   to: string; // Phone number with country code (e.g., "5511999999999")
@@ -155,7 +155,7 @@ export async function processWhatsAppWebhook(webhookData: any) {
 /**
  * Verify webhook signature (for security)
  */
-export function verifyWhatsAppWebhook(signature: string, body: string): boolean {
+export async function verifyWhatsAppWebhook(signature: string, body: string): Promise<boolean> {
   try {
     // TODO: Implement signature verification
     // const crypto = require('crypto');
@@ -172,28 +172,5 @@ export function verifyWhatsAppWebhook(signature: string, body: string): boolean 
   }
 }
 
-/**
- * Format phone number for WhatsApp
- */
-export function formatPhoneForWhatsApp(phone: string): string {
-  // Remove all non-numeric characters
-  const cleaned = phone.replace(/\D/g, '');
-  
-  // Ensure it starts with country code (55 for Brazil)
-  if (!cleaned.startsWith('55') && cleaned.length === 11) {
-    return `55${cleaned}`;
-  }
-  
-  return cleaned;
-}
-
-/**
- * Check if WhatsApp is configured
- */
-export function isWhatsAppConfigured(): boolean {
-  return !!(
-    process.env.WHATSAPP_API_TOKEN &&
-    process.env.WHATSAPP_PHONE_NUMBER_ID &&
-    process.env.WHATSAPP_BUSINESS_ACCOUNT_ID
-  );
-}
+// Utility functions moved to whatsapp.utils.ts
+// Import them with: import { formatPhoneForWhatsApp, isWhatsAppConfigured } from './whatsapp.utils';

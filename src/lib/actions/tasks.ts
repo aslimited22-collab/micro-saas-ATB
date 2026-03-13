@@ -59,7 +59,7 @@ export async function createTask(formData: FormData) {
 
   const { data, error } = await supabase
     .from('tasks')
-    .insert(taskData)
+    .insert(taskData as any)
     .select()
     .single();
 
@@ -74,6 +74,7 @@ export async function updateTask(id: string, updates: any) {
   
   const { error } = await supabase
     .from('tasks')
+    // @ts-ignore
     .update(updates)
     .eq('id', id);
 
@@ -87,6 +88,7 @@ export async function completeTask(id: string) {
   
   const { error } = await supabase
     .from('tasks')
+    // @ts-ignore
     .update({ 
       status: 'completed',
       completed_at: new Date().toISOString()

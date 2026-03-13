@@ -2,6 +2,7 @@ import { Header } from '@/components/layout/header';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Badge } from '@/components/ui/badge';
 import { getOrders } from '@/lib/actions/orders';
 import { EmptyState } from '@/components/shared/empty-state';
 import { StatusBadge } from '@/components/shared/status-badge';
@@ -17,12 +18,13 @@ export default async function OrdersPage() {
       <Header 
         title="Pedidos" 
         description="Gerencie todos os pedidos e vendas"
-      >
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Novo Pedido
-        </Button>
-      </Header>
+        action={
+          <Button>
+            <Plus className="mr-2 h-4 w-4" />
+            Novo Pedido
+          </Button>
+        }
+      />
       
       <div className="p-6">
         {orders && orders.length > 0 ? (
@@ -60,10 +62,9 @@ export default async function OrdersPage() {
                         <StatusBadge status={order.status} type="order" />
                       </TableCell>
                       <TableCell>
-                        <StatusBadge 
-                          status={order.payment_status} 
-                          type="payment" 
-                        />
+                        <Badge variant={order.payment_status === 'paid' ? 'default' : 'secondary'}>
+                          {order.payment_status || 'Pendente'}
+                        </Badge>
                       </TableCell>
                       <TableCell className="text-sm">
                         {formatDate(order.order_date)}

@@ -23,9 +23,10 @@ export async function createDeliveryTask(orderId: string, customerId: string) {
   if (!order) return;
 
   // Calculate due date based on product delivery deadline
+  const orderData = order as any;
   const dueDate = new Date();
-  if (order.product?.delivery_deadline_hours) {
-    dueDate.setHours(dueDate.getHours() + order.product.delivery_deadline_hours);
+  if (orderData.product?.delivery_deadline_hours) {
+    dueDate.setHours(dueDate.getHours() + orderData.product.delivery_deadline_hours);
   } else {
     dueDate.setHours(dueDate.getHours() + 24); // Default 24 hours
   }
@@ -33,15 +34,15 @@ export async function createDeliveryTask(orderId: string, customerId: string) {
   await supabase.from('tasks').insert({
     customer_id: customerId,
     order_id: orderId,
-    title: `Entregar leitura: ${order.product?.name}`,
+    title: `Entregar leitura: ${orderData.product?.name}`,
     description: 'Pedido pago - preparar e enviar leitura',
     task_type: 'delivery',
     priority: 'high',
     due_date: dueDate.toISOString(),
-    assigned_to: order.assigned_operator_id,
+    assigned_to: orderData.assigned_operator_id,
     created_by: user?.id,
     status: 'pending',
-  });
+  } as any);
 }
 
 /**
@@ -60,20 +61,21 @@ export async function createRenewalReminderTask(subscriptionId: string) {
   if (!subscription) return;
 
   // Create reminder 7 days before renewal
-  const reminderDate = new Date(subscription.renewal_date);
+  const subData = subscription as any;
+  const reminderDate = new Date(subData.renewal_date);
   reminderDate.setDate(reminderDate.getDate() - 7);
 
   await supabase.from('tasks').insert({
-    customer_id: subscription.customer_id,
-    title: `Lembrete de renovação: ${subscription.customer?.full_name}`,
-    description: `Plano ${subscription.product?.name} renova em 7 dias`,
+    customer_id: subData.customer_id,
+    title: `Lembrete de renovação: ${subData.customer?.full_name}`,
+    description: `Plano ${subData.product?.name} renova em 7 dias`,
     task_type: 'renewal_reminder',
     priority: 'medium',
     due_date: reminderDate.toISOString(),
-    assigned_to: subscription.assigned_operator_id,
+    assigned_to: subData.assigned_operator_id,
     created_by: user?.id,
     status: 'pending',
-  });
+  } as any);
 }
 
 /**
@@ -101,7 +103,7 @@ export async function updateCustomerStatus(customerId: string) {
     newStatus = 'subscription_active';
   } else if (orders && orders.length > 0) {
     // Check last order delivery
-    const lastOrder = orders[orders.length - 1];
+    const lastOrder = orders[orders.length - 1] as any;
     if (lastOrder.status === 'delivered') {
       newStatus = 'delivered';
     } else if (lastOrder.payment_status === 'paid') {
@@ -111,6 +113,7 @@ export async function updateCustomerStatus(customerId: string) {
 
   await supabase
     .from('customers')
+    // @ts-ignore
     .update({ 
       status: newStatus,
       last_contact_date: new Date().toISOString()
@@ -137,7 +140,7 @@ export async function flagAtRiskCustomers() {
   if (!atRiskCustomers || atRiskCustomers.length === 0) return;
 
   // Create reactivation tasks
-  const tasks = atRiskCustomers.map(customer => ({
+  const tasks = atRiskCustomers.map((customer: any) => ({
     customer_id: customer.id,
     title: `Reengajar cliente: ${customer.full_name}`,
     description: 'Cliente ativo sem contato recente - risco de churn',
@@ -148,7 +151,7 @@ export async function flagAtRiskCustomers() {
     status: 'pending',
   }));
 
-  await supabase.from('tasks').insert(tasks);
+  await supabase.from('tasks').insert(tasks as any);
 
   return atRiskCustomers.length;
 }
@@ -171,5 +174,5 @@ export async function logActivity(
     entity_type: entityType,
     entity_id: entityId,
     details,
-  });
+  } as any);
 }

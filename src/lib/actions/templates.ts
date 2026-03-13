@@ -45,7 +45,7 @@ export async function createTemplate(formData: FormData) {
 
   const { data, error } = await supabase
     .from('message_templates')
-    .insert(templateData)
+    .insert(templateData as any)
     .select()
     .single();
 
@@ -72,6 +72,7 @@ export async function updateTemplate(id: string, formData: FormData) {
 
   const { error } = await supabase
     .from('message_templates')
+    // @ts-ignore
     .update(updates)
     .eq('id', id);
 

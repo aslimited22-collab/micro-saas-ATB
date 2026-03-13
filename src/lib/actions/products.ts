@@ -45,7 +45,7 @@ export async function createProduct(data: {
     .insert({
       ...data,
       is_active: true,
-    })
+    } as any)
     .select()
     .single();
 
@@ -70,6 +70,7 @@ export async function updateProduct(id: string, data: Partial<{
   
   const { data: product, error } = await supabase
     .from('products')
+    // @ts-ignore - Supabase type inference issue
     .update(data)
     .eq('id', id)
     .select()
@@ -86,6 +87,7 @@ export async function toggleProductStatus(id: string, isActive: boolean) {
   
   const { error } = await supabase
     .from('products')
+    // @ts-ignore - Supabase type inference issue
     .update({ is_active: isActive })
     .eq('id', id);
 

@@ -33,7 +33,8 @@ export async function hasPermission(requiredRole: string): Promise<boolean> {
     [USER_ROLES.SUPPORT]: 1,
   };
 
-  const userLevel = roleHierarchy[user.role as keyof typeof roleHierarchy] || 0;
+  const userData = user as any;
+  const userLevel = roleHierarchy[userData.role as keyof typeof roleHierarchy] || 0;
   const requiredLevel = roleHierarchy[requiredRole as keyof typeof roleHierarchy] || 0;
 
   return userLevel >= requiredLevel;
@@ -65,11 +66,13 @@ export async function canModifyResource(resourceOwnerId: string | null): Promise
   
   if (!user) return false;
   
+  const userData = user as any;
+  
   // Super admins can modify anything
-  if (user.role === USER_ROLES.SUPER_ADMIN) return true;
+  if (userData.role === USER_ROLES.SUPER_ADMIN) return true;
   
   // Operators can modify their own resources
-  if (user.role === USER_ROLES.OPERATOR && resourceOwnerId === user.id) return true;
+  if (userData.role === USER_ROLES.OPERATOR && resourceOwnerId === userData.id) return true;
   
   // Support can't modify
   return false;

@@ -59,8 +59,29 @@ export async function middleware(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   // Protect dashboard routes
-  if (request.nextUrl.pathname.startsWith('/dashboard') && !user) {
-    return NextResponse.redirect(new URL('/login', request.url));
+  if (request.nextUrl.pathname.startsWith('/dashboard')) {
+    if (!user) {
+      return NextResponse.redirect(new URL('/login', request.url));
+    }
+
+    // Verify user has admin profile
+    const { data: adminProfile } = await supabase
+      .from('admin_profiles')
+      .select('id, is_active')
+      .eq('id', user.id)
+      .single();
+
+    if (!adminProfile) {
+      // User authenticated but no admin profile - logout and redirect
+      await supabase.auth.signOut();
+      return NextResponse.redirect(new URL('/login?error=unauthorized', request.url));
+    }
+
+    if (!adminProfile.is_active) {
+      // Admin profile exists but is inactive
+      await supabase.auth.signOut();
+      return NextResponse.redirect(new URL('/login?error=inactive', request.url));
+    }
   }
 
   // Redirect authenticated users away from auth pages

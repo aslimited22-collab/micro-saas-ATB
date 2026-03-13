@@ -55,7 +55,7 @@ export async function createReading(formData: FormData) {
 
   const { data, error } = await supabase
     .from('readings')
-    .insert(readingData)
+    .insert(readingData as any)
     .select()
     .single();
 
@@ -70,6 +70,7 @@ export async function updateReading(id: string, updates: any) {
   
   const { error } = await supabase
     .from('readings')
+    // @ts-ignore - Supabase type inference issue
     .update(updates)
     .eq('id', id);
 
@@ -84,6 +85,7 @@ export async function markReadingDelivered(id: string) {
   
   const { error } = await supabase
     .from('readings')
+    // @ts-ignore - Supabase type inference issue
     .update({ 
       status: 'delivered',
       sent_via_whatsapp: true,

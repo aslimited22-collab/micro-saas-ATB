@@ -48,7 +48,7 @@ export async function getDashboardStats() {
     .eq('payment_status', 'paid')
     .gte('paid_date', startOfMonth.toISOString());
 
-  const monthlyRevenue = monthlyOrders?.reduce((sum, order) => sum + Number(order.amount), 0) || 0;
+  const monthlyRevenue = monthlyOrders?.reduce((sum, order) => sum + Number((order as any).amount), 0) || 0;
 
   return {
     totalCustomers: totalCustomers || 0,
@@ -136,29 +136,30 @@ export async function getOperatorProductivity() {
 
   const stats = await Promise.all(
     operators.map(async (operator) => {
+      const op = operator as any;
       // Count assigned customers
       const { count: customersCount } = await supabase
         .from('customers')
         .select('*', { count: 'exact', head: true })
-        .eq('assigned_operator_id', operator.id);
+        .eq('assigned_operator_id', op.id);
 
       // Count completed orders
       const { count: ordersCount } = await supabase
         .from('orders')
         .select('*', { count: 'exact', head: true })
-        .eq('assigned_operator_id', operator.id)
+        .eq('assigned_operator_id', op.id)
         .eq('status', 'delivered');
 
       // Count delivered readings
       const { count: readingsCount } = await supabase
         .from('readings')
         .select('*', { count: 'exact', head: true })
-        .eq('assigned_operator_id', operator.id)
+        .eq('assigned_operator_id', op.id)
         .eq('status', 'delivered');
 
       return {
-        operator: operator.full_name,
-        role: operator.role,
+        operator: op.full_name,
+        role: op.role,
         customersAssigned: customersCount || 0,
         ordersCompleted: ordersCount || 0,
         readingsDelivered: readingsCount || 0,

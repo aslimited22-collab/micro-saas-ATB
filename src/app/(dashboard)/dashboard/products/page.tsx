@@ -15,12 +15,13 @@ export default async function ProductsPage() {
       <Header 
         title="Produtos" 
         description="Gerencie seu catálogo de produtos e serviços"
-      >
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Novo Produto
-        </Button>
-      </Header>
+        action={
+          <Button>
+            <Plus className="mr-2 h-4 w-4" />
+            Novo Produto
+          </Button>
+        }
+      />
       
       <div className="p-6">
         {products && products.length > 0 ? (

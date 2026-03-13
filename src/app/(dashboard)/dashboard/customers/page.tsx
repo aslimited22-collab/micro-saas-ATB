@@ -18,12 +18,13 @@ export default async function CustomersPage() {
       <Header 
         title="Clientes" 
         description="Gerencie sua base de clientes e leads"
-      >
-        <Button>
-          <Plus className="mr-2 h-4 w-4" />
-          Novo Cliente
-        </Button>
-      </Header>
+        action={
+          <Button>
+            <Plus className="mr-2 h-4 w-4" />
+            Novo Cliente
+          </Button>
+        }
+      />
       
       <div className="p-6">
         {customers && customers.length > 0 ? (
