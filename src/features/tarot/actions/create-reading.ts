@@ -50,7 +50,7 @@ export async function createReadingAction(
       .gte('created_at', `${today}T00:00:00`)
 
     if ((count ?? 0) >= 1) {
-      return { error: { general: 'Daily reading limit reached. Upgrade to Premium for unlimited readings.' } }
+      return { error: { general: 'DAILY_LIMIT_REACHED' } }
     }
   }
 

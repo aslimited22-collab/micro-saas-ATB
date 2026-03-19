@@ -1,4 +1,5 @@
 import { TarotCard } from './tarot-card'
+import { PremiumReadingTeaser } from './premium-reading-teaser'
 import { SPREADS } from '@/types/tarot'
 import type { DrawnCard } from '@/types'
 import { Badge } from '@/components/ui/badge'
@@ -11,6 +12,8 @@ interface ReadingResultProps {
   question?: string | null
   spreadId?: string
   createdAt: string
+  isPremium?: boolean
+  userPlan?: 'free' | 'premium'
 }
 
 export function ReadingResult({
@@ -20,6 +23,8 @@ export function ReadingResult({
   question,
   spreadId = 'three-card',
   createdAt,
+  isPremium = false,
+  userPlan = 'free',
 }: ReadingResultProps) {
   const spread = SPREADS.find((s) => s.id === spreadId) || SPREADS[1]
   const date = new Date(createdAt).toLocaleDateString('en-US', {
@@ -61,6 +66,9 @@ export function ReadingResult({
           <p className="text-white/80 leading-relaxed whitespace-pre-line">{interpretation}</p>
         </div>
       </Card>
+
+      {/* Premium Teaser - shown to free users after non-premium readings */}
+      {!isPremium && userPlan === 'free' && <PremiumReadingTeaser />}
     </div>
   )
 }
