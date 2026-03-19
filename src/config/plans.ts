@@ -22,13 +22,20 @@ export interface PricingPlan {
   popular?: boolean
 }
 
+export interface DisplayPlan {
+  id: 'free' | 'premium-monthly' | 'premium-yearly'
+  backendPlan: 'free' | 'premium'
+  billingPeriod: 'none' | 'monthly' | 'yearly'
+  popular?: boolean
+}
+
 export const PLANS: PricingPlan[] = [
   {
     id: 'free',
     name: 'Explorer',
     description: 'Start your spiritual journey',
     price: { monthly: 0, yearly: 0 },
-    currency: 'USD',
+    currency: 'BRL',
     stripePriceId: { monthly: '', yearly: '' },
     features: [
       { text: '1 reading per day', included: true },
@@ -51,8 +58,8 @@ export const PLANS: PricingPlan[] = [
     id: 'premium',
     name: 'Mystic',
     description: 'Unlock your full spiritual potential',
-    price: { monthly: 9.99, yearly: 79.99 },
-    currency: 'USD',
+    price: { monthly: 29.9, yearly: 238.8 },
+    currency: 'BRL',
     stripePriceId: {
       monthly: process.env.STRIPE_PREMIUM_MONTHLY_PRICE_ID || '',
       yearly: process.env.STRIPE_PREMIUM_YEARLY_PRICE_ID || '',
@@ -77,6 +84,26 @@ export const PLANS: PricingPlan[] = [
   },
 ]
 
+// 3-tier visual display configuration
+// Backend stays with 2 plans (free/premium), but we present 3 cards visually
+export const DISPLAY_PLANS: DisplayPlan[] = [
+  { id: 'free', backendPlan: 'free', billingPeriod: 'none' },
+  { id: 'premium-monthly', backendPlan: 'premium', billingPeriod: 'monthly' },
+  { id: 'premium-yearly', backendPlan: 'premium', billingPeriod: 'yearly', popular: true },
+]
+
 export function getPlan(planId: 'free' | 'premium') {
   return PLANS.find((p) => p.id === planId)!
+}
+
+export function getMonthlyPrice(plan: PricingPlan, period: 'monthly' | 'yearly'): number {
+  if (period === 'yearly') {
+    return Math.round((plan.price.yearly / 12) * 100) / 100
+  }
+  return plan.price.monthly
+}
+
+export function getYearlySavingsPercent(plan: PricingPlan): number {
+  if (plan.price.monthly === 0) return 0
+  return Math.round((1 - plan.price.yearly / (plan.price.monthly * 12)) * 100)
 }
