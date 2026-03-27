@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { createClient } from '@/lib/supabase/server'
 import { readingRequestSchema } from '@/lib/validations'
-import { drawCards, getSpreadCardCount, generateMockInterpretation } from '@/features/tarot/engine'
+import { rateLimit } from '@/lib/rate-limit'
+import { drawCards, getSpreadCardCount, generateInterpretation } from '@/features/tarot/engine'
 
 export async function POST(request: Request) {
   try {
@@ -10,6 +11,12 @@ export async function POST(request: Request) {
 
     if (!user) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    // Rate limit: 10 requests per minute per user
+    const { success: withinLimit } = rateLimit(`reading:${user.id}`, 10, 60_000)
+    if (!withinLimit) {
+      return NextResponse.json({ error: 'Too many requests. Please wait a moment.' }, { status: 429 })
     }
 
     const body = await request.json()
@@ -52,8 +59,8 @@ export async function POST(request: Request) {
     const cards = drawCards(cardCount)
     const isPremium = spreadId === 'celtic-cross'
 
-    // Generate interpretation (mock for MVP — replace with AI API call in production)
-    const interpretation = generateMockInterpretation(cards, category, question)
+    // Generate AI-powered interpretation
+    const interpretation = await generateInterpretation(cards, category, question)
 
     // Save reading to database
     const { data: reading, error } = await supabase

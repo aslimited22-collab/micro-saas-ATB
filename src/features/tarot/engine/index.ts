@@ -1,2 +1,2 @@
 export { drawCards, getSpreadCardCount } from './draw'
-export { buildInterpretationPrompt, generateMockInterpretation } from './interpret'
+export { buildInterpretationPrompt, generateInterpretation, generateMockInterpretation } from './interpret'

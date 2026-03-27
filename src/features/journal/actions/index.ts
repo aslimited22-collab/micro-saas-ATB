@@ -1,2 +1,5 @@
 export { createJournalEntry } from './create-entry'
 export { getJournalEntries } from './get-entries'
+export { getJournalEntryById } from './get-entry-by-id'
+export { updateJournalEntry } from './update-entry'
+export { deleteJournalEntry } from './delete-entry'

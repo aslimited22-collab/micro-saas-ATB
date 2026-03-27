@@ -2,7 +2,7 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { readingRequestSchema } from '@/lib/validations'
-import { drawCards, getSpreadCardCount, generateMockInterpretation } from '../engine'
+import { drawCards, getSpreadCardCount, generateInterpretation } from '../engine'
 import { redirect } from 'next/navigation'
 
 type FormState = {
@@ -59,8 +59,8 @@ export async function createReadingAction(
   const cards = drawCards(cardCount)
   const isPremium = validated.data.spreadId === 'celtic-cross'
 
-  // Generate interpretation
-  const interpretation = generateMockInterpretation(
+  // Generate AI-powered interpretation
+  const interpretation = await generateInterpretation(
     cards,
     validated.data.category,
     validated.data.question

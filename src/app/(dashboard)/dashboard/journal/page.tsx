@@ -35,17 +35,19 @@ export default async function JournalPage() {
         ) : (
           <div className="grid gap-4">
             {entries.map((entry) => (
-              <Card key={entry.id} className="p-6">
-                <div className="flex items-start justify-between mb-2">
-                  <h3 className="text-lg font-semibold text-white">{entry.title}</h3>
-                  <span className="text-sm text-white/40">
-                    {new Date(entry.created_at).toLocaleDateString()}
-                  </span>
-                </div>
-                <p className="text-white/70 whitespace-pre-line line-clamp-3">
-                  {entry.content}
-                </p>
-              </Card>
+              <Link key={entry.id} href={`/dashboard/journal/${entry.id}`}>
+                <Card className="p-6 hover:border-purple-500/30 transition-colors cursor-pointer">
+                  <div className="flex items-start justify-between mb-2">
+                    <h3 className="text-lg font-semibold text-white">{entry.title}</h3>
+                    <span className="text-sm text-white/40">
+                      {new Date(entry.created_at).toLocaleDateString()}
+                    </span>
+                  </div>
+                  <p className="text-white/70 whitespace-pre-line line-clamp-3">
+                    {entry.content}
+                  </p>
+                </Card>
+              </Link>
             ))}
           </div>
         )}

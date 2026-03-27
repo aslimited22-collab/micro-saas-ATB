@@ -7,6 +7,7 @@ import { LayoutDashboard, Sparkles, BookOpen, User, CreditCard, LogOut, Menu, X 
 import { cn } from '@/lib/utils'
 import { siteConfig } from '@/config/site'
 import { createClient } from '@/lib/supabase/client'
+import { LocaleSwitcher } from '@/components/shared/locale-switcher'
 
 const links = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -37,13 +38,16 @@ export function DashboardHeader() {
           </div>
           <span className="font-semibold text-white">{siteConfig.name}</span>
         </Link>
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="p-2 text-white/70 hover:text-white"
-          aria-label="Toggle menu"
-        >
+        <div className="flex items-center gap-2">
+          <LocaleSwitcher />
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="p-2 text-white/70 hover:text-white"
+            aria-label="Toggle menu"
+          >
           {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+          </button>
+        </div>
       </div>
 
       {/* Mobile Nav */}

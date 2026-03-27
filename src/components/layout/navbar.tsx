@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { LocaleSwitcher } from '@/components/shared/locale-switcher'
 import { siteConfig, navLinks } from '@/config/site'
 import { cn } from '@/lib/utils'
 
@@ -33,6 +34,7 @@ export function Navbar() {
         </div>
 
         <div className="hidden items-center gap-3 md:flex">
+          <LocaleSwitcher />
           <Button variant="ghost" size="sm" asChild>
             <Link href="/login">Sign In</Link>
           </Button>
